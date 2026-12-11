@@ -24,7 +24,7 @@ Peter and their scenes, and restores Yuka's never-worn bunny suit. No game file 
 ## What you get
 
 - **A faster, steadier game.** The per-frame HUD exception is gone (151 -> 186 FPS, 1% lows 93 -> 133 on the test PC), Medium and Low are no longer hard-capped at 60 FPS, Low gets a real light budget, and about 330 off-screen prop animators pause (+4% average, +20% 1% lows).
-- **Bugs fixed at the source.** NPCs no longer freeze forever on an ignored interrupt, the wardrobe no longer throws the player across the map at low FPS, and theft tasks skip the 12 spawn points sealed inside furniture.
+- **Bugs fixed at the source.** NPCs no longer freeze forever on an ignored interrupt, the wardrobe no longer throws the player across the map at low FPS, theft tasks skip the 12 spawn points sealed inside furniture, and sleeping girls keep their eyes closed, from lying down to getting up, sex included, and a partner alarmed mid-scene no longer leaves you stuck in the sex scene (0.5.1).
 - **Key remapping.** Settings > Controls goes live: click an action, press a key, conflicts swap, "Reset all keys" restores the defaults.
 - **Story jobs, MSN1 style.** Journal, objective tracker, dialogue, main goals plus Souvenir / Hidden-Cam / Shadow / Timed bonuses, chained jobs and JSON job packs. Ships the 5-job *Neighbourhood Classics* pack and the *House Help* pack.
 - **First-game systems.** Sex gallery with replay, statistics, souvenir altar, telescope, keypad safes, rain and Easy/Normal/Hard detection presets, each with its own switch.
@@ -53,7 +53,7 @@ without it.
 
 | Mod | What it does |
 |---|---|
-| **MSN2 Community Patch** | Fixes the per-frame HUD exception (+23% FPS measured), the 60 FPS cap on Medium/Low, NPCs freezing on ignored interrupts, the Low preset light budget, the wardrobe interaction that threw the player off the map at low FPS, and theft spawn points inside furniture; adds graphics options, **key remapping** on Settings > Controls and off-screen animator culling. |
+| **MSN2 Community Patch** | Fixes the per-frame HUD exception (+23% FPS measured), the 60 FPS cap on Medium/Low, NPCs freezing on ignored interrupts, the Low preset light budget, the wardrobe interaction that threw the player off the map at low FPS, theft spawn points inside furniture, sleeping girls with their eyes open (lying down, getting up, sex while asleep) and getting stuck in a sex scene when your partner panicked; adds graphics options, **key remapping** on Settings > Controls and off-screen animator culling. |
 | **MSN2 Expansion** | MSN1-style story jobs: journal, objective tracker, dialogue, main goals + Souvenir / Hidden-Cam / Shadow / Timed bonuses, chained jobs, JSON job packs, saves beside the game save. Ships the 5-job *Neighbourhood Classics* pack. **First-game systems**: sex gallery with replay, statistics, souvenir altar, telescope, safe cracking, rain, difficulty presets. |
 | **MSN2 Characters** (optional) | **Lola from the first game replaces Camila**: body, face, hair, outfits, name and portraits. Visual only, so schedules, scenes and saves are untouched; delete the DLL and Camila is back. Switches for **Yuka, Jamal and Peter** and their scenes; Yuka's unused bunny suit restored. |
 
