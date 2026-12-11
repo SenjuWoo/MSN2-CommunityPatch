@@ -1,12 +1,12 @@
 # MAP — where everything is (read this before touching code)
 
-Owner folder for MSN2 Community Patch + MSN2 Expansion. Active snapshot: `CURRENT.txt` (0.5.0). Released: 0.1.0, 0.2.0, 0.2.1, 0.2.2, 0.3.0, 0.4.0, 0.5.0. Older snapshots are frozen rollback copies, never edit them.
+Owner folder for MSN2 Community Patch + MSN2 Expansion. Active snapshot: `CURRENT.txt` (0.5.1, in progress). Released: 0.1.0, 0.2.0, 0.2.1, 0.2.2, 0.3.0, 0.4.0, 0.5.0. Older snapshots are frozen rollback copies, never edit them.
 
 ## Folders
 | Path | Tracked | What |
 |---|---|---|
-| `MSN2 Expansion 0.5.0/` | yes | active code, tools, docs, packs, `CUT_CONTENT.md`, `skins/<id>/skin.json` (generated skin data is gitignored) |
-| `MSN2 Expansion 0.4.0/`, `0.3.0/`, `0.2.2/`, `0.2.1/`, `0.2.0/`, `0.1.0/` | yes | frozen copies of the released versions (0.2.2 also holds the archived `PLAN-0.2.2.md`) |
+| `MSN2 Expansion 0.5.1/` | yes | active code, tools, docs, packs, `CUT_CONTENT.md`, `skins/<id>/skin.json` (generated skin data is gitignored) |
+| `MSN2 Expansion 0.5.0/`, `0.4.0/`, `0.3.0/`, `0.2.2/`, `0.2.1/`, `0.2.0/`, `0.1.0/` | yes | frozen copies of the released versions (0.2.2 also holds the archived `PLAN-0.2.2.md`) |
 | `PLAN.md` (root) | yes | current plan (0.3.0-0.5.0) |
 | `.github/` (root) | yes | CI (`validate.yml`), Dependabot |
 | `WORKSPACE_OWNERSHIP.md`, `LICENSE`, `.gitattributes` (root) | yes | ownership rules, MIT licence, CRLF for .cs/.ps1 |
@@ -17,19 +17,21 @@ Owner folder for MSN2 Community Patch + MSN2 Expansion. Active snapshot: `CURREN
 
 Game folder (only written by `tools/install.ps1`, removed by `uninstall.ps1`): `BepInEx/plugins/MSN2/`, plus `BepInEx/MSN2/agent/` for the test bridge.
 
-## Code (in `MSN2 Expansion 0.5.0/src/`)
+## Code (in `MSN2 Expansion 0.5.1/src/`)
 **MSN2CommunityPatch** (no game files, Harmony + BepInEx)
 - `Plugin.cs`: entry, config binds, applies each fix in isolation (`TryApply`).
 - `Fixes/HouseHudFix.cs`: house HUD null exception + portraits + zone handlers.
 - `Fixes/InterruptTimeoutFix.cs`: NPC interrupt timeout (8 s default).
 - `Fixes/WardrobeTweenFix.cs`: wardrobe hide/exit fling (`PlayerAnimationsController.StepInsideAndRotate`).
 - `Fixes/TheftSpotFix.cs`: marks 12 unreachable `TheftMapPoint`s with an empty child (vanilla and Expansion skip points with children).
+- `Fixes/FaceCurveFix.cs` (0.5.1, `[Fixes] SleepingEyes`): prefix on `AIActorEntity.Awake` adds a disabled stand-in `SkinnedMeshRenderer` named `Catara Mesh.002` (config `SleepingEyesMeshNames`) under each girl's Animator; `FaceCurveRelay` adds its `facs_*` weights onto her `Catara Mesh.001` face in LateUpdate. `ActorFace` (one per girl, on her Animator) runs the relays, records her sleeping eye pose from `Lying_Lying` (18 eyelid/eye bones under `Head` + `facs_*Eye*` shapes; off screen it forces `AlwaysAnimate` for one frame) and writes it back while `Data.InteractType == Sleep` (phases Awake/Asleep/Waking; the lie-down and get-up states animate the eyes themselves). Why: TEST_RESULTS 0.5.1.
+- `Fixes/SexPanicFix.cs` (0.5.1, `[Fixes] SexPartnerNoPanic`): prefix on `SexController.StartSexAsync` shields the partner (pauses her `EyesSensor`); prefix on `AIAlertController.StartAlertState` / `NoiseAlertChanged` skips them for her; `SexController.Update` postfix releases the shield once `IsInSex` turns off (resets + restores her eyes); `EndSexAnimations` postfix wraps the cum wait (ends if her graph switches or after 10 s). Why: a panic mid-scene left `IsInSex` on forever (TEST_RESULTS 0.5.1).
 - `Controls/KeyBindings.cs`: rebinding core, saved to `BepInEx/config/senjuwoo.msn2.bindings.json`.
 - `Controls/ControlsPage.cs`: Settings > Controls UI rows + HUD hint sync.
 - `Graphics/GraphicsTuner.cs`: VSync/FPS cap every frame, URP quality overrides, graphics options.
 - `Graphics/PerfTweaks.cs`: `[Performance]` AnimatorCulling (prop animators -> CullUpdateTransforms; characters, cameras, UI, NavMeshObstacle doors excluded) and SmallObjectShadows; applied once per Game-scene load from `SceneRuntime`, reverted exactly when switched off.
 - Diagnostics (off by default): `FrameMonitor`, `PlayerLoopTimer`, `ScriptProfiler`, `SceneStats`, `MarkerRecorder`.
-- Test bridge (off by default): `AgentBridge.cs` (file channel), `AgentWorld`, `AgentAI`, `AgentProbes` (probes for the 0.2.0 fixes; `perf`, `perfscan`, `cfg`, `offscreen`, `pad` since 0.2.2).
+- Test bridge (off by default): `AgentBridge.cs` (file channel), `AgentWorld`, `AgentAI`, `AgentProbes` (probes for the 0.2.0 fixes; `perf`, `perfscan`, `cfg`, `offscreen`, `pad` since 0.2.2; `faces`, `faceplay`, `facefix`, `timetable`, `panic`, `sexstate`, `sexbegin`, `sexfinish` in `AgentAI` since 0.5.1).
 
 **MSN2Expansion** (job framework)
 - `ExpansionPlugin.cs`: entry, config (keys J/Enter/,/., tracker toggle, VerboseLog).
@@ -93,6 +95,7 @@ Skins: `skins/lola/skin.json` (git) + generated `body.msnm`, `hair.msnm`, `scalp
 - Game time: `GameTimeController` multiplies by timeScale twice (timescale N = N² speed).
 - Injected keys ignored while the game window is unfocused (use `focus.ps1`).
 - Computer-use control of the game was declined by the owner; use the agent bridge.
+- Face animation: there is no blink/face code in Assembly-CSharp; faces come only from clip curves on the body renderer's FACS blend shapes. Clip path mismatches (`Catara Mesh` / `.002` vs the girls' `Catara Mesh.001`) are listed in TEST_RESULTS 0.5.1.
 
 ## Evidence
 - `TEST_RESULTS.md` (per version, with method and evidence level). Current evidence is runtime-evidenced, not owner-confirmed.
